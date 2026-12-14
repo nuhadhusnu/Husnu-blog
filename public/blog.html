@@ -42,6 +42,7 @@
     .thaana-text { font-family: 'MV Typewriter', 'Noto Sans Thaana', sans-serif; font-synthesis: none; line-height: 1.95; letter-spacing: 0; }
     .thaana-title { font-family: 'Aamu FK', 'MV Typewriter', 'Noto Sans Thaana', sans-serif; font-weight: 400 !important; font-synthesis: none; line-height: 1.65; letter-spacing: 0; }
     .en-serif-body { font-family: 'Lora', serif; line-height: 1.8; }
+    .post-body { line-height: 3 !important; } /* post text line spacing, English and Dhivehi */
     body.reader-mode form[onsubmit^="submitReaderComment"] { display: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -911,7 +912,7 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
           <div dir="${dirAttr}" class="space-y-2.5">
             ${post.title ? `<h2 onclick="openArticleModal('${post.id}')" class="cursor-pointer text-lg sm:text-xl font-bold text-slate-900 dark:text-white hover:text-tealbrand-600 dark:hover:text-tealbrand-400 transition-colors ${isDv ? 'thaana-title' : 'leading-snug'}">${escapeHTML(post.title)}</h2>` : ''}
             ${post.format === 'note'
-              ? `<p class="text-[15px] text-slate-700 dark:text-slate-200 whitespace-pre-line ${isDv ? 'thaana-text' : 'leading-relaxed'}">${escapeHTML(post.body)}</p>`
+              ? `<p class="post-body text-[15px] text-slate-700 dark:text-slate-200 whitespace-pre-line ${isDv ? 'thaana-text' : ''}">${escapeHTML(post.body)}</p>`
               : `<p class="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 ${isDv ? 'thaana-text' : 'leading-relaxed'}">${escapeHTML(post.excerpt || post.body.slice(0, 190) + '...')}</p>
                  <div class="pt-0.5"><button onclick="openArticleModal('${post.id}')" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-tealbrand-600 dark:text-tealbrand-400 hover:underline"><span>${isDv ? 'އިތުރަށް ކިޔާލައްވާ' : 'Read more'}</span><span>${isDv ? '←' : '→'}</span></button></div>`}
           </div>
@@ -1021,7 +1022,7 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
       const sizes = ['text-sm sm:text-base', 'text-base sm:text-[17px]', 'text-lg sm:text-xl', 'text-xl sm:text-2xl'];
       const sizeClass = sizes[readerFontStep + 1];
       document.getElementById('modal-share-trigger').onclick = () => openShareModal(post.id);
-      const paragraphs = post.body.split('\n\n').map((p) => `<p class="${sizeClass} ${isDv ? 'thaana-text' : 'en-serif-body'} text-slate-800 dark:text-slate-200">${escapeHTML(p)}</p>`).join('');
+      const paragraphs = post.body.split('\n\n').map((p) => `<p class="post-body ${sizeClass} ${isDv ? 'thaana-text' : 'en-serif-body'} text-slate-800 dark:text-slate-200">${escapeHTML(p)}</p>`).join('');
       const commentsHTML = post.comments.map((c) => commentItemHTML(c, true)).join('');
       document.getElementById('article-modal-body').innerHTML = `
         <div dir="${dirAttr}" class="space-y-5">
