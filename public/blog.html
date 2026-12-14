@@ -608,7 +608,7 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
     let isAdminAuthenticated = false;
     let alertRules = load(localStorage, KEYS.RULES, { articlesOnly: true, authorAlerts: true });
 
-    let activeLangFilter = loadRaw(localStorage, 'husnu_lang') === 'dv' ? 'dv' : 'en', activeCategoryFilter = 'All', publicSearchQuery = '';
+    let activeLangFilter = loadRaw(localStorage, 'husnu_lang_v2') || 'all', activeCategoryFilter = 'All', publicSearchQuery = '';
     let activeAdminTab = 'overview', adminComposerLang = 'en', adminComposerFormat = 'note', adminCommentFilter = 'all';
     let expandedComments = new Set(), activeModalPostId = null, readerFontStep = 0;
 
@@ -656,19 +656,23 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
       renderPublicFeed();
     }
 
+    // Language filter: 'all' (both, default) -> 'en' -> 'dv'. The button shows the current choice.
     function setLanguageFilter(lang) {
-      activeLangFilter = lang === 'dv' ? 'dv' : 'en';
-      save(localStorage, 'husnu_lang', activeLangFilter);
+      activeLangFilter = ['en', 'dv'].includes(lang) ? lang : 'all';
+      save(localStorage, 'husnu_lang_v2', activeLangFilter);
       const label = document.getElementById('lang-toggle-label');
       if (label) {
-        const toDv = activeLangFilter === 'en';
-        label.textContent = toDv ? 'ދިވެހި' : 'English';
-        label.className = toDv ? 'thaana-text leading-none' : '';
-        label.setAttribute('dir', toDv ? 'rtl' : 'ltr');
+        label.setAttribute('dir', 'ltr');
+        label.className = 'leading-none';
+        label.innerHTML = activeLangFilter === 'all'
+          ? 'EN · <span dir="rtl" class="thaana-text">ދިވެހި</span>'
+          : activeLangFilter === 'en' ? 'English' : '<span dir="rtl" class="thaana-text">ދިވެހި</span>';
+        const btn = label.closest('button');
+        if (btn) btn.setAttribute('aria-label', 'Language: ' + ({ all: 'English and Dhivehi', en: 'English only', dv: 'Dhivehi only' })[activeLangFilter] + '. Click to change.');
       }
       renderPublicFeed();
     }
-    function toggleLanguage() { setLanguageFilter(activeLangFilter === 'en' ? 'dv' : 'en'); }
+    function toggleLanguage() { setLanguageFilter({ all: 'en', en: 'dv', dv: 'all' }[activeLangFilter]); }
     function setCategoryFilter(category) {
       activeCategoryFilter = category;
       document.querySelectorAll('.cat-pill').forEach((btn) => {
@@ -676,6 +680,8 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
       });
       const active = document.getElementById(`cat-btn-${category}`);
       if (active) active.className = 'cat-pill shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold bg-navybrand-900 text-white dark:bg-tealbrand-500 dark:text-white transition';
+      // "All" always shows every post, English and Dhivehi together.
+      if (category === 'All' && activeLangFilter !== 'all') { setLanguageFilter('all'); return; }
       renderPublicFeed();
     }
     function handlePublicSearch(val) { publicSearchQuery = val.trim().toLowerCase(); renderPublicFeed(); }
@@ -801,7 +807,7 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
       const imgs = (post.images || []).filter(safeImg);
       if (!imgs.length) return '';
       const odd = imgs.length % 2 === 1;
-      return `<div class="grid grid-cols-2 gap-2 pt-2">${imgs.map((src, i) => `<button type="button" onclick="openLightbox('${post.id}', ${i})" class="${odd && i === 0 ? 'col-span-2' : ''} overflow-hidden rounded-xl"><img src="${escapeHTML(src)}" alt="Photo ${i + 1}" loading="lazy" class="w-full ${odd && i === 0 ? 'max-h-80' : 'aspect-[4/3]'} object-cover" /></button>`).join('')}</div>`;
+      return `<div class="grid grid-cols-2 gap-2">${imgs.map((src, i) => `<button type="button" onclick="openLightbox('${post.id}', ${i})" class="${odd && i === 0 ? 'col-span-2' : ''} overflow-hidden rounded-xl"><img src="${escapeHTML(src)}" alt="Photo ${i + 1}" loading="lazy" class="w-full ${odd && i === 0 ? 'max-h-80' : 'aspect-[4/3]'} object-cover" /></button>`).join('')}</div>`;
     }
     let lbPost = null, lbIdx = 0;
     function openLightbox(pid, i) { lbPost = posts.find((p) => p.id === pid); lbIdx = i; renderLightbox(); }
@@ -1004,6 +1010,8 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
       const commentsHTML = post.comments.map((c) => commentItemHTML(c, true)).join('');
       document.getElementById('article-modal-body').innerHTML = `
         <div dir="${dirAttr}" class="space-y-5">
+          ${post.coverUrl && safeImg(post.coverUrl) ? `<img src="${escapeHTML(post.coverUrl)}" alt="" class="w-full max-h-96 object-cover rounded-xl" />` : ''}
+          ${galleryHTML(post)}
           <div class="flex items-center gap-2">
             <span class="px-3 py-1 rounded-full text-xs font-semibold ${getCategoryPillStyle(post.category)}">${escapeHTML(post.category)}</span>
             <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#F6F7F5] dark:bg-slate-800 text-slate-600 dark:text-slate-300 ${isDv ? 'thaana-text' : ''}">${isDv ? 'ދިވެހި' : 'English'}</span>
@@ -1014,9 +1022,7 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
             <div class="w-9 h-9 rounded-full bg-tealbrand-600 text-white font-bold text-xs flex items-center justify-center">H</div>
             <div><span class="text-xs font-bold text-slate-900 dark:text-white block">Húsnú</span><span dir="ltr" class="text-xs text-slate-400">${escapeHTML(post.date)}</span></div>
           </div>
-          ${post.coverUrl ? `<img src="${escapeHTML(post.coverUrl)}" alt="" class="w-full max-h-80 object-cover rounded-xl" />` : ''}
           <div class="space-y-5">${paragraphs}</div>
-          ${galleryHTML(post)}
         </div>
         <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-6">
           <div class="flex items-center justify-between">
