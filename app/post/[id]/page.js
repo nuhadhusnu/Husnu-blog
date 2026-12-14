@@ -15,7 +15,10 @@ export async function generateMetadata({ params }) {
   const post = await getPost(id);
   if (!post) return { title: SITE_NAME };
   const title = headline(post);
-  const description = shortText(post.excerpt || post.body, 160);
+  // Short teaser for link previews, ending with "Read more" in the post's language.
+  const readMore = post.lang === 'dv' ? 'އިތުރަށް ކިޔާލައްވާ' : 'Read more';
+  const teaser = shortText(post.excerpt || post.body, 90);
+  const description = teaser.endsWith('…') ? teaser + ' ' + readMore : teaser + (/[.!?؟]$/.test(teaser) ? ' ' : '. ') + readMore;
   const url = SITE_URL + '/post/' + post.id;
   const pics = pictures(post);
   // The post's own photo when it has one, otherwise the site share image.

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { SITE_URL, SITE_NAME, SITE_TITLE, DEFAULT_DESCRIPTION, OG_IMAGE, shortText, getSiteAbout } from '../lib/site';
+import { SITE_URL, SITE_NAME, SITE_TITLE, DEFAULT_DESCRIPTION, DEFAULT_DESCRIPTION_DV, OG_IMAGE, shortText, getSiteAbout } from '../lib/site';
 
 // The home page is the blog app in public/blog.html. It is served from here so its link preview
 // (WhatsApp, Viber, Facebook, X…) gets full tags with absolute addresses, which those apps need.
@@ -12,7 +12,10 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 export async function GET() {
   let html = await readFile(path.join(process.cwd(), 'public', 'blog.html'), 'utf8');
   const about = await getSiteAbout();
-  const description = shortText(about.en || DEFAULT_DESCRIPTION, 200);
+  // English and Dhivehi About text together, e.g. "A bilingual journal… | މިއީ …"
+  const description = [shortText(about.en || DEFAULT_DESCRIPTION, 150), shortText(about.dv || DEFAULT_DESCRIPTION_DV, 150)]
+    .filter(Boolean)
+    .join(' | ');
   const url = SITE_URL + '/';
   const image = SITE_URL + OG_IMAGE.url;
 
