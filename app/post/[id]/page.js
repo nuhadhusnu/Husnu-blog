@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getPost, SITE_URL } from '../../../lib/site';
+import { getPost, SITE_URL, SITE_NAME, OG_IMAGE, shortText } from '../../../lib/site';
 import Redirect from './Redirect';
 
 function pictures(post) {
@@ -7,28 +7,37 @@ function pictures(post) {
   return [post.cover_url, ...list].filter((u) => typeof u === 'string' && u.startsWith('https://'));
 }
 function headline(post) {
-  return post.title || (post.body || '').slice(0, 60);
+  return post.title || shortText(post.body, 60);
 }
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const post = await getPost(id);
-  if (!post) return { title: 'Húsnú' };
+  if (!post) return { title: SITE_NAME };
+  const title = headline(post);
+  const description = shortText(post.excerpt || post.body, 160);
+  const url = SITE_URL + '/post/' + post.id;
   const pics = pictures(post);
-  const description = post.excerpt || (post.body || '').slice(0, 160);
-  const image = pics.length ? pics[0] : '/logo.png';
+  // The post's own photo when it has one, otherwise the site share image.
+  const images = pics.length ? [{ url: pics[0], alt: title }] : [OG_IMAGE];
   return {
-    title: headline(post) + ' | Húsnú',
+    title: title + ' | ' + SITE_NAME,
     description,
+    alternates: { canonical: url },
     openGraph: {
-      title: headline(post),
-      description,
       type: 'article',
-      url: SITE_URL + '/post/' + post.id,
-      siteName: 'Húsnú',
-      images: [image],
+      url,
+      siteName: SITE_NAME,
+      title,
+      description,
+      locale: post.lang === 'dv' ? 'dv_MV' : 'en_US',
+      publishedTime: post.created_at,
+      authors: [SITE_NAME],
+      section: post.category,
+      tags: Array.isArray(post.tags) ? post.tags : [],
+      images,
     },
-    twitter: { card: pics.length ? 'summary_large_image' : 'summary', title: headline(post), description, images: [image] },
+    twitter: { card: 'summary_large_image', title, description, images: images.map((i) => i.url) },
   };
 }
 
@@ -40,7 +49,7 @@ export default async function PostPage({ params }) {
   const paragraphs = (post.body || '').split('\n\n');
   const pics = pictures(post);
   return (
-    <main dir={rtl ? 'rtl' : 'ltr'} style={{ maxWidth: 720, margin: '0 auto', padding: 24, fontFamily: 'system-ui, sans-serif', lineHeight: 1.9 }}>
+    <main dir={rtl ? 'rtl' : 'ltr'} lang={rtl ? 'dv' : 'en'} style={{ maxWidth: 720, margin: '0 auto', padding: 24, fontFamily: 'system-ui, sans-serif', lineHeight: 1.9 }}>
       <Redirect id={post.id} />
       <p style={{ color: '#1d4ed8', fontWeight: 600 }}>{post.category}</p>
       {post.title ? <h1>{post.title}</h1> : null}

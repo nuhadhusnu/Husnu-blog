@@ -1,10 +1,19 @@
-import { SITE_URL } from '../lib/site';
+import { SITE_URL, SITE_NAME, SITE_TITLE, DEFAULT_DESCRIPTION, OG_IMAGE } from '../lib/site';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Húsnú — Bilingual Personal Blog',
-  description: 'Thoughts, stories, information and research in English and Dhivehi.',
-  openGraph: { siteName: 'Húsnú', type: 'website', images: ['/logo.png'] },
+  title: SITE_TITLE,
+  description: DEFAULT_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    locale: 'en_US',
+    alternateLocale: ['dv_MV'],
+    images: [OG_IMAGE],
+  },
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: DEFAULT_DESCRIPTION, images: [OG_IMAGE.url] },
 };
 
 export default function RootLayout({ children }) {
