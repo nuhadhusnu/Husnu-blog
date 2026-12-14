@@ -42,7 +42,7 @@ export default async function PostPage({ params }) {
   return (
     <main dir={rtl ? 'rtl' : 'ltr'} style={{ maxWidth: 720, margin: '0 auto', padding: 24, fontFamily: 'system-ui, sans-serif', lineHeight: 1.9 }}>
       <Redirect id={post.id} />
-      <p style={{ color: '#19705b', fontWeight: 600 }}>{post.category}</p>
+      <p style={{ color: '#1d4ed8', fontWeight: 600 }}>{post.category}</p>
       {post.title ? <h1>{post.title}</h1> : null}
       {pics.map((src) => (
         <img key={src} src={src} alt="" style={{ width: '100%', borderRadius: 12, margin: '8px 0' }} />
