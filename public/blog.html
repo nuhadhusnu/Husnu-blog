@@ -697,12 +697,10 @@ create policy "Public subscribe" on public.subscribers for insert with check (tr
     const RESEARCH_HUB = {
       // Paste your Google Form links here. In each form, leave "Require sign in" off so readers need no account.
       ideaFormUrl: '',
-      studies: [
-        { title: 'Words of the dhoni builders (sample study)', summary: 'Which boatbuilding words do you still use or remember? A short survey to help record the vocabulary.', questions: 8, closes: 'Jan 31, 2027', formUrl: '' }
-      ],
-      ideas: [
-        { title: 'Sounds of the reef near busy boat routes (sample idea)', by: 'A reader', status: 'Under consideration' }
-      ]
+      // Add a study: { title: '...', summary: '...', questions: 8, closes: 'Jan 31, 2027', formUrl: 'https://...' }
+      studies: [],
+      // Add a reader idea: { title: '...', by: 'Reader name', status: 'Under consideration' | 'Researching' | 'Done' }
+      ideas: []
     };
     let hubTab = 'open';
     function setHubTab(t) { hubTab = t; renderPublicFeed(); }
