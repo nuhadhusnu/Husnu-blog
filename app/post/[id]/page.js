@@ -11,7 +11,8 @@ function headline(post) {
 }
 
 export async function generateMetadata({ params }) {
-  const post = await getPost(params.id);
+  const { id } = await params;
+  const post = await getPost(id);
   if (!post) return { title: 'Húsnú' };
   const pics = pictures(post);
   const description = post.excerpt || (post.body || '').slice(0, 160);
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function PostPage({ params }) {
-  const post = await getPost(params.id);
+  const { id } = await params;
+  const post = await getPost(id);
   if (!post) notFound();
   const rtl = post.lang === 'dv';
   const paragraphs = (post.body || '').split('\n\n');

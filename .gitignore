@@ -2,3 +2,6 @@ node_modules
 .next
 .env*.local
 .vercel
+
+# Database setup script (has the admin email), kept only on this computer
+supabase/

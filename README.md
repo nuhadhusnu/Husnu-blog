@@ -12,5 +12,9 @@ Project > Settings > Environment Variables:
 Then redeploy.
 
 ## Supabase settings
-Authentication > URL Configuration: add your Vercel address as the Site URL and as a Redirect URL.
-Admin login: open your site with #admin on the end (yoursite.vercel.app/#admin).
+1. Authentication > Users: create your admin user (email + password) and tick "Auto Confirm User".
+2. Put that same email in `supabase/setup.sql` (line 6), then run the file in SQL Editor.
+3. Authentication > Sign In / Providers: turn OFF "Allow new users to sign up", so nobody else can make an account.
+
+Admin login: open your site with #admin on the end (yoursite.vercel.app/#admin) and sign in with that email and password.
+Only emails listed in the `admins` table can open the Author Studio.
